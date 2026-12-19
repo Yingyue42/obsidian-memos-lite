@@ -1,0 +1,76 @@
+name: Release Memos
+
+on:
+  push:
+    branches: [main]
+    paths: [manifest.json]
+    tags: ['*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: memos-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Check version and release status
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node scripts/check-version.mjs)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "$version" --json url; then
+            echo "Version $version already exists. Skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test, build and package
+        if: steps.check.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          npm ci --no-fund --no-audit
+          npm test
+          npm run build
+          mkdir obsidian-memos-lite
+          cp main.js styles.css manifest.json obsidian-memos-lite/
+          zip -q -X "obsidian-memos-lite-$VERSION.zip" obsidian-memos-lite/*
+          unzip -t "obsidian-memos-lite-$VERSION.zip"
+
+      - name: Publish GitHub Release
+        if: steps.check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          if gh release view "$VERSION" --json url; then exit 0; fi
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            existing=$(git ls-remote --tags origin "refs/tags/$VERSION" "refs/tags/$VERSION^{}" | tail -1 | cut -f1)
+            if [[ -n "$existing" && "$existing" != "$GITHUB_SHA" ]]; then
+              echo "::error::Tag $VERSION already points to another commit."
+              exit 1
+            fi
+          fi
+          notes=(--generate-notes)
+          if [[ -f "docs/releases/$VERSION.md" ]]; then
+            notes=(--notes-file "docs/releases/$VERSION.md")
+          fi
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "Memos $VERSION" \
+            "${notes[@]}" main.js manifest.json styles.css "obsidian-memos-lite-$VERSION.zip"
