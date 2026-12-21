@@ -1,6 +1,6 @@
 # Memos
 
-[下载最新版](https://github.com/Yingyue42/obsidian-memos-lite/releases/latest) · [反馈问题](https://github.com/Yingyue42/obsidian-memos-lite/issues) · [MIT 许可证](LICENSE)
+[下载最新版](https://github.com/Yingyue42/obsidian-memos-lite/releases/latest) · [反馈问题](https://github.com/Yingyue42/obsidian-memos-lite/issues) · [AGPL-3.0-only 许可证](LICENSE)
 
 在 Obsidian 右侧栏写几行想法，保存到当天的 Markdown 日记。按日期回顾、搜索、编辑和删除过去的记录。仅使用本地文件，运行时无需账号、服务器或外部数据库。
 
@@ -103,3 +103,5 @@ npm run build
 - Obsidian-Memos v1.9.7 的时间列表和换行格式
 
 核心「日记」配置依赖 Obsidian 内部接口。升级后若无法读取，先检查核心插件状态。声明的最低版本为 1.8.7（使用按库保存的本机偏好 API），实际测试版本为 Windows 桌面端 1.15.1。手机、平板已在桌面版移动模拟模式下检查，仍需真机验证软键盘、安全区域和跨设备同步。
+
+Copyright (c) 2026 Yingyue

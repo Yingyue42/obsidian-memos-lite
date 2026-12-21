@@ -2,7 +2,7 @@
   "name": "obsidian-memos-lite",
   "version": "1.0.0",
   "private": true,
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "author": "Yingyue (https://github.com/Yingyue42)",
   "homepage": "https://github.com/Yingyue42/obsidian-memos-lite",
   "repository": {
